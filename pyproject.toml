@@ -1,0 +1,9 @@
+[project]
+name = "workout55"
+version = "1.1.0"
+description = "Zero-CDN Offline 55-Minute Full-Body Strength Routine Timer & Volume Tracker"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

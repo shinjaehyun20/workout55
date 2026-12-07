@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>5×5 트레이닝</title>
+<style>
+:root{--bg:#0a0a0a;--surface:#141414;--surface2:#1e1e1e;--border:#2a2a2a;--accent:#e8ff00;--accent2:#ff4d4d;--text:#f0f0f0;--text2:#888;--text3:#555;--success:#00e676;--warning:#ff9800;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;flex-direction:column;padding-bottom:80px;}
+.screen.active{display:flex;}
+.app-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:var(--accent);}
+.day-badge{background:var(--accent);color:#000;font-weight:700;font-size:12px;padding:4px 12px;border-radius:20px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin:10px 16px 0;}
+.card-title{font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+.btn-accent{background:var(--accent);color:#000;border:none;border-radius:10px;padding:13px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Bebas Neue',sans-serif;letter-spacing:1px;transition:transform 0.1s;}
+.btn-accent:active{transform:scale(0.97);}
+.btn-sm{background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer;white-space:nowrap;}
+.btn-sm:active{background:var(--accent);color:#000;border-color:var(--accent);}
+#screen-home{overflow-y:auto;}
+.home-hero{padding:20px 16px 16px;background:linear-gradient(to bottom,#111100,var(--bg));border-bottom:1px solid var(--border);}
+.home-hero .date-txt{font-size:11px;color:var(--text3);letter-spacing:2px;margin-bottom:4px;}
+.home-hero h1{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;color:var(--accent);line-height:1;}
+.home-hero .sub{font-size:12px;color:var(--text2);margin-top:6px;line-height:1.6;}
+.condition-row{display:flex;gap:8px;margin-bottom:4px;}
+.cond-btn{flex:1;padding:10px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:12px;cursor:pointer;text-align:center;transition:all 0.2s;}
+.cond-btn.active-good{background:rgba(0,230,118,0.2);border-color:var(--success);color:var(--success);}
+.cond-btn.active-ok{background:rgba(255,152,0,0.2);border-color:var(--warning);color:var(--warning);}
+.cond-btn.active-bad{background:rgba(255,77,77,0.2);border-color:var(--accent2);color:var(--accent2);}
+.today-ex-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.today-ex-row:last-child{border-bottom:none;}
+.tex-name{font-size:14px;font-weight:700;}
+.tex-detail{font-size:11px;color:var(--text2);margin-top:2px;}
+.tex-weight{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--accent);}
+.tex-weight span{font-size:13px;color:var(--text2);}
+.tex-prev{font-size:10px;color:var(--text3);margin-top:2px;}
+.supp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.supp-item{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer;transition:all 0.2s;}
+.supp-item.checked{border-color:var(--success);background:rgba(0,230,118,0.08);}
+.supp-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.supp-item.checked .supp-check{background:var(--success);border-color:var(--success);}
+.supp-item.checked .supp-check::after{content:'✓';color:#000;font-size:11px;font-weight:700;}
+.supp-name{font-size:12px;font-weight:700;}
+.supp-time{font-size:10px;color:var(--text2);margin-top:1px;}
+.next-workout-box{display:flex;align-items:center;gap:12px;padding:14px;background:var(--surface2);border-radius:10px;}
+.weight-input-row{display:flex;align-items:center;gap:10px;}
+.weight-input-row input{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 12px;font-size:18px;font-family:'Bebas Neue',sans-serif;outline:none;}
+.weight-input-row input:focus{border-color:var(--accent);}
+#screen-workout{overflow-y:auto;}
+.w-summary{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);}
+.s-box{flex:1;background:var(--surface);border-radius:8px;padding:9px 10px;}
+.s-box .sl{font-size:9px;color:var(--text3);letter-spacing:1px;margin-bottom:2px;}
+.s-box .sv{font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--accent);}
+.sim-btn{background:var(--surface2);border:1px dashed var(--text3);color:var(--text2);border-radius:8px;padding:8px;font-size:12px;cursor:pointer;margin:8px 16px 2px;width:calc(100% - 32px);}
+.ex-card{margin:8px 16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color 0.3s;}
+.ex-card.current{border-color:var(--accent);}
+.ex-card.done-card{border-color:var(--success);opacity:0.6;}
+.ex-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;}
+.ex-nm{font-size:14px;font-weight:700;}
+.ex-mt{font-size:11px;color:var(--text2);margin-top:2px;}
+.warmup-section{border-bottom:1px solid var(--border);}
+.warmup-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;cursor:pointer;}
+.wh-title{font-size:10px;color:var(--text3);letter-spacing:2px;}
+.wh-progress{font-size:11px;color:var(--accent);}
+.warmup-rows{padding:0 14px 10px;}
+.wu-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);}
+.wu-row:last-child{border-bottom:none;}
+.wu-check{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.wu-check.done{background:var(--text3);border-color:var(--text3);}
+.wu-check.done::after{content:'✓';color:#000;font-size:10px;font-weight:700;}
+.wu-info{flex:1;}
+.wu-lbl{font-size:10px;color:var(--text3);}
+.wu-kg{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--text2);}
+.wu-reps{font-size:12px;color:var(--text3);margin-right:4px;}
+.ex-sets-body{padding:0 14px 12px;}
+.sets-title{font-size:9px;color:var(--accent);letter-spacing:2px;margin:10px 0 8px;}
+.si{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);}
+.si:last-child{border-bottom:none;}
+.s-chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.s-chk.done{background:var(--success);border-color:var(--success);}
+.s-chk.done::after{content:'✓';color:#000;font-weight:700;font-size:11px;}
+.si-info{flex:1;}
+.si-lbl{font-size:10px;color:var(--text2);}
+.si-wt{font-family:'Bebas Neue',sans-serif;font-size:17px;}
+.rep-inp{width:42px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'Bebas Neue',sans-serif;font-size:16px;text-align:center;border-radius:6px;padding:4px;outline:none;}
+.fg-toggle{font-size:11px;color:var(--accent);cursor:pointer;padding:8px 14px;border-top:1px solid var(--border);}
+.fg-content{display:none;background:var(--surface2);border-radius:8px;padding:12px;margin:0 14px 12px;}
+.fg-content.open{display:block;}
+.fg-content p{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:4px;}
+.fg-warn{color:var(--accent2)!important;}
+.finish-btn{margin:12px 16px 0;width:calc(100% - 32px);background:var(--success);color:#000;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;font-family:'Bebas Neue',sans-serif;letter-spacing:2px;}
+#screen-history{overflow-y:auto;}
+.h-list{padding:10px 16px;}
+.h-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
+.h-dt{font-size:11px;color:var(--text3);margin-bottom:6px;}
+.h-badge{display:inline-block;background:var(--accent);color:#000;font-weight:700;font-size:10px;padding:2px 10px;border-radius:20px;margin-bottom:8px;}
+.h-row{display:flex;justify-content:space-between;padding:3px 0;}
+.h-nm{font-size:12px;color:var(--text2);}
+.h-vl{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--accent);}
+.empty{text-align:center;padding:60px 20px;color:var(--text3);}
+.empty .ei{font-size:48px;margin-bottom:12px;}
+.empty p{font-size:13px;line-height:1.6;}
+.timer-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.93);display:none;align-items:center;justify-content:center;z-index:100;flex-direction:column;}
+.timer-overlay.active{display:flex;}
+.t-lbl{font-size:12px;color:var(--text2);letter-spacing:2px;margin-bottom:6px;}
+.t-disp{font-family:'Bebas Neue',sans-serif;font-size:96px;line-height:1;letter-spacing:4px;color:var(--accent);transition:color 0.3s;}
+.t-disp.urgent{color:var(--accent2);}
+.t-cancel{margin-top:28px;border:1px solid var(--border);background:transparent;color:var(--text2);border-radius:10px;padding:12px 32px;font-size:14px;cursor:pointer;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);display:flex;padding:6px 0 16px;z-index:10;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:6px 0;color:var(--text3);transition:color 0.2s;}
+.nav-item.active{color:var(--accent);}
+.nav-icon{font-size:20px;}
+.nav-label{font-size:9px;letter-spacing:1px;}
+.backup-bar{display:flex;gap:8px;padding:10px 16px;margin-top:8px;}
+.edit-row{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;}
+.edit-row.aux{opacity:0.8;}
+.edit-row-name{flex:1;}
+.edit-row-name .ern-main{font-size:14px;font-weight:700;}
+.edit-row-name .ern-sub{font-size:10px;color:var(--text3);margin-top:2px;}
+.edit-mini-input{width:38px;background:var(--surface2);border:1px solid var(--border);color:var(--text);text-align:center;border-radius:6px;padding:6px 2px;font-size:13px;outline:none;}
+.edit-mini-input:focus{border-color:var(--accent);}
+.edit-del-btn{background:rgba(255,77,77,0.15);border:1px solid var(--accent2);color:var(--accent2);border-radius:6px;padding:6px 10px;font-size:11px;cursor:pointer;}
+</style>
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+
+<div id="screen-home" class="screen active">
+  <div class="app-header"><div class="logo">5×5</div><div class="day-badge" id="home-day-badge">DAY B</div></div>
+  <div class="home-hero">
+    <div class="date-txt" id="home-date"></div>
+    <h1 id="home-title">DAY B 준비</h1>
+    <div class="sub" id="home-sub"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">오늘 컨디션</div>
+    <div class="condition-row">
+      <div class="cond-btn" id="cond-good" onclick="setCondition('good')">💪 좋음</div>
+      <div class="cond-btn" id="cond-ok" onclick="setCondition('ok')">😐 보통</div>
+      <div class="cond-btn" id="cond-bad" onclick="setCondition('bad')">😫 근육통/피로</div>
+    </div>
+    <div id="cond-advice" style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.6;"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">오늘 체중</div>
+    <div class="weight-input-row">
+      <input type="number" id="home-weight" placeholder="kg 입력" step="0.1">
+      <button class="btn-sm" style="padding:10px 14px" onclick="logWeight()">기록</button>
+    </div>
+    <div id="weight-mini" style="margin-top:10px;font-size:12px;color:var(--text2);"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" id="today-ex-title">오늘 운동 — DAY B</div>
+    <div id="today-exercises"></div>
+    <button class="btn-accent" style="width:100%;margin-top:14px;" onclick="startWorkout()">운동 시작 →</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">보충제 체크리스트</div>
+    <div class="supp-grid" id="supp-grid"></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:10px;">자정에 자동 초기화</div>
+  </div>
+  <div class="card">
+    <div class="card-title">다음 운동 권장일</div>
+    <div class="next-workout-box">
+      <div style="font-size:28px;">📅</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;" id="next-date">—</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px;" id="next-sub">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="backup-bar">
+    <button class="btn-sm" style="flex:1;padding:10px;" onclick="saveBackup()">💾 백업 저장</button>
+    <button class="btn-sm" style="flex:1;padding:10px;" onclick="document.getElementById('lf').click()">📂 불러오기</button>
+    <input type="file" id="lf" accept=".json" style="display:none" onchange="loadBackup(event)">
+  </div>
+</div>
+
+<div id="screen-workout" class="screen">
+  <div class="app-header"><div class="logo">5×5</div><div class="day-badge" id="w-day-badge">DAY B</div></div>
+  <div class="w-summary">
+    <div class="s-box"><div class="sl">날짜</div><div class="sv" id="w-date">—</div></div>
+    <div class="s-box"><div class="sl">본세트</div><div class="sv" id="w-prog">0/3</div></div>
+    <div class="s-box"><div class="sl">경과</div><div class="sv" id="w-elapsed">0:00</div></div>
+    <div class="s-box"><div class="sl">총 횟수</div><div class="sv" id="w-reps">0</div></div>
+  </div>
+  <div style="display:flex;gap:8px;margin:8px 16px 2px;">
+    <button class="sim-btn" style="margin:0" onclick="simulateWorkout()">▶ 시뮬레이션 (미리보기용)</button>
+    <button class="sim-btn" style="margin:0;max-width:80px" onclick="resetWorkoutChecks()">초기화</button>
+  </div>
+  <div id="w-exercises"></div>
+  <button class="finish-btn" onclick="finishWorkout()">운동 완료 ✓</button>
+</div>
+
+<div id="screen-history" class="screen">
+  <div class="app-header"><div class="logo">5×5</div><div style="font-size:12px;color:var(--text2)">운동 기록</div></div>
+  <div class="h-list" id="h-list"></div>
+</div>
+
+<div id="screen-routine-edit" class="screen" style="overflow-y:auto;">
+  <div class="app-header">
+    <div class="logo">루틴</div>
+    <div class="day-badge" id="edit-day-badge">DAY A</div>
+  </div>
+  <div style="padding:12px 16px 0;display:flex;gap:8px;">
+    <button class="btn-sm" id="edit-tab-A" style="flex:1;padding:10px" onclick="renderRoutineEdit('A')">DAY A</button>
+    <button class="btn-sm" id="edit-tab-B" style="flex:1;padding:10px" onclick="renderRoutineEdit('B')">DAY B</button>
+  </div>
+  <div id="edit-list" style="padding:12px 16px 0;"></div>
+  <div class="card">
+    <div class="card-title">종목 추가</div>
+    <div class="form-row" style="display:grid;grid-template-columns:1fr;gap:8px;">
+      <input type="text" id="new-ex-name" placeholder="종목 이름 (예: 사이드 레터럴)" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 12px;font-size:14px;">
+      <div style="display:flex;gap:8px;">
+        <select id="new-ex-type" style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px;font-size:13px;">
+          <option value="main">주운동 (중량 있음)</option>
+          <option value="aux">보조운동 (맨몸/가벼운 중량)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input type="number" id="new-ex-sets" placeholder="세트" value="3" style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px;font-size:14px;">
+        <input type="number" id="new-ex-reps" placeholder="횟수" value="10" style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px;font-size:14px;">
+        <input type="number" id="new-ex-weight" placeholder="시작kg" style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px;font-size:14px;">
+      </div>
+      <button class="btn-accent" style="width:100%" onclick="addRoutineExercise()">+ 추가</button>
+    </div>
+  </div>
+  <div style="height:90px"></div>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-home" onclick="showScreen('home')"><div class="nav-icon">🏠</div><div class="nav-label">홈</div></div>
+  <div class="nav-item" id="nav-workout" onclick="showScreen('workout')"><div class="nav-icon">🏋️</div><div class="nav-label">운동</div></div>
+  <div class="nav-item" id="nav-routine-edit" onclick="showScreen('routine-edit')"><div class="nav-icon">📝</div><div class="nav-label">루틴</div></div>
+  <div class="nav-item" id="nav-history" onclick="showScreen('history')"><div class="nav-icon">📋</div><div class="nav-label">기록</div></div>
+</div>
+
+<div class="timer-overlay" id="timer-overlay">
+  <div class="t-lbl">휴식 타이머</div>
+  <div class="t-disp" id="t-disp">3:00</div>
+  <div style="font-size:13px;color:var(--text2);margin-top:8px;">충분히 쉬세요</div>
+  <button class="t-cancel" onclick="cancelTimer()">건너뛰기</button>
+</div>
+
+
+<div id="offlineBackupBar" style="margin:12px 16px 96px;padding:14px 16px;border-radius:14px;background:var(--surface,#141416);border:1px solid var(--border,#27272a);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--text,#f4f4f5);">
+  <div>
+    <div style="font-weight:700;color:var(--text,#f4f4f5);">오프라인 데이터 백업 · 복원</div>
+    <div style="font-size:11px;color:var(--text2,#a1a1aa);margin-top:2px;">네트워크 연결 없이 기기 내 운동·체중 기록을 JSON으로 보관합니다.</div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button type="button" id="btnExportJson" style="min-height:38px;padding:6px 14px;border-radius:9px;border:1px solid var(--border,#3f3f46);background:var(--surface2,#1f1f23);color:var(--text,#f4f4f5);font-weight:700;cursor:pointer;">JSON 내보내기</button>
+    <label for="inputImportJson" style="min-height:38px;padding:6px 14px;border-radius:9px;border:none;background:var(--accent,#d9f99d);color:#09090b;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;">불러오기</label>
+    <input type="file" id="inputImportJson" accept="application/json,.json" style="display:none;">
+  </div>
+</div>
+
+<script>
+const EX_NAMES={squat:'스쿼트',bench:'벤치 프레스',ohp:'오버헤드 프레스',row:'바벨 로우',deadlift:'데드리프트',pullup:'턱걸이',pushup:'팔굽혀펴기',leg_ext:'레그 익스텐션',leg_curl:'레그 컬',arm_curl:'암 컬',arm_ext:'암 익스텐션',leg_raise:'레그 레이즈',situp:'윗몸 일으키기'};
+
+const FORM_GUIDE={
+  squat:{tips:['발 어깨너비, 발끝 30° 외회전','무릎이 발끝 방향으로 — 안으로 모이지 않게','허리 아치 유지, 상체 과도하게 숙이지 않기','허벅지가 바닥과 평행할 때까지'],warn:'무릎이 안으로 꺾이거나 허리가 둥글게 말리면 즉시 중량 줄이기'},
+  bench:{tips:['어깨뼈 뒤로 모아 등 아치','그립: 손목이 팔꿈치 바로 위','바를 가슴 하부에 내리기','발을 바닥에 단단히 고정'],warn:'손목 꺾임 or 팔꿈치 90° 이상 벌어지면 어깨 부상 위험'},
+  ohp:{tips:['그립 어깨너비, 전완 수직','바를 이마 위로 밀어올리기','정점에서 귀 옆으로 바 위치','코어 단단히, 허리 과신전 금지'],warn:'허리를 뒤로 젖혀 추진력 쓰면 요통 위험'},
+  row:{tips:['상체 45° 전경, 무릎 살짝 굽히기','바를 배꼽 쪽으로 당기기','팔꿈치를 몸 옆으로','어깨 으쓱하지 않고 등 근육으로'],warn:'허리 둥글게 말리면 즉시 중단'},
+  deadlift:{tips:['발 엉덩이너비, 바는 정강이 바로 앞','등 일직선 — 허리 절대 둥글리지 않기','숨 들이쉬고 복압 잡은 뒤 들어올리기','바를 몸에 밀착시켜 허벅지 타고 올리기'],warn:'허리가 조금이라도 말리면 즉시 멈추기. 데드는 폼이 생명'}
+};
+
+// 종목별 고정 워밍업
+const WARMUP_SETS={
+  squat:[{label:'워밍업 1',kg:15,reps:10},{label:'워밍업 2',kg:55,reps:5},{label:'워밍업 3',kg:75,reps:5}],
+  bench:[{label:'워밍업 1',kg:15,reps:10},{label:'워밍업 2',kg:35,reps:5},{label:'워밍업 3',kg:55,reps:5}],
+  ohp:  [{label:'워밍업 1',kg:15,reps:10},{label:'워밍업 2',kg:20,reps:5}],
+  row:  [{label:'워밍업 1',kg:15,reps:10},{label:'워밍업 2',kg:35,reps:5}],
+  // 데드: 바벨 로우 후 55부터 시작
+  deadlift:[{label:'워밍업 1',kg:55,reps:3},{label:'워밍업 2',kg:75,reps:2}],
+};
+
+const EX_A=['squat','bench','row'];
+const EX_B=['squat','ohp','deadlift'];
+const AUX_A=['pullup','leg_ext','arm_curl','leg_raise'];
+const AUX_B=['pushup','leg_curl','arm_ext','situp'];
+
+const SUPPS=[
+  {id:'protein_am',name:'단백질',time:'아침'},
+  {id:'creatine',name:'크레아틴',time:'아침 (매일)'},
+  {id:'booster',name:'부스터',time:'운동 30분 전'},
+  {id:'bcaa',name:'BCAA',time:'운동 중'},
+  {id:'protein_pm',name:'단백질',time:'운동 후'},
+  {id:'zma',name:'ZMA',time:'취침 전 공복'},
+];
+
+const TODAY = new Date().toLocaleDateString('ko-KR');
+
+const DEFAULT={
+  user:{age:30,height:175,weight:75.0,gender:'unspecified'},
+  barbellKg:15,incrKg:10,
+  rm:{squat:80,bench:60,ohp:40,row:60,deadlift:100},
+  startWeight:{squat:60,bench:45,ohp:30,row:45,deadlift:70},
+  streaks:{squat:1,bench:0,ohp:0,row:1,deadlift:1},
+  currentDay:'B',workoutCount:1,
+  routines:{
+    A:[
+      {id:'squat',name:'스쿼트',isMain:true,sets:5,reps:5},
+      {id:'bench',name:'벤치 프레스',isMain:true,sets:5,reps:5},
+      {id:'row',name:'바벨 로우',isMain:true,sets:5,reps:5},
+      {id:'pullup',name:'턱걸이',isMain:false,sets:3,reps:5},
+      {id:'leg_ext',name:'레그 익스텐션',isMain:false,sets:3,reps:10},
+      {id:'arm_curl',name:'암 컬',isMain:false,sets:3,reps:10},
+      {id:'leg_raise',name:'레그 레이즈',isMain:false,sets:3,reps:10},
+    ],
+    B:[
+      {id:'squat',name:'스쿼트',isMain:true,sets:5,reps:5},
+      {id:'ohp',name:'오버헤드 프레스',isMain:true,sets:5,reps:5},
+      {id:'deadlift',name:'데드리프트',isMain:true,sets:1,reps:5},
+      {id:'pushup',name:'팔굽혀펴기',isMain:false,sets:3,reps:10},
+      {id:'leg_curl',name:'레그 컬',isMain:false,sets:3,reps:10},
+      {id:'arm_ext',name:'암 익스텐션',isMain:false,sets:3,reps:10},
+      {id:'situp',name:'윗몸 일으키기',isMain:false,sets:3,reps:10},
+    ]
+  },
+  history:[],
+  weightLog:[],
+  lastWorkoutDate:TODAY,
+  condition:null,suppChecked:{},suppDate:null,
+  currentWorkout:null
+};
+
+let S=JSON.parse(JSON.stringify(DEFAULT));
+let timerIv=null,timerSec=0;
+let elapsedIv=null,workoutStart=null;
+
+function save(){try{localStorage.setItem('w55v7',JSON.stringify({...S,currentWorkout:null}));}catch(e){}}
+function load(){try{const r=localStorage.getItem('w55v7');if(r){S={...DEFAULT,...JSON.parse(r)};return true;}}catch(e){}return false;}
+function saveBackup(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`workout55_${todayStr()}.json`;a.click();}
+function loadBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{S={...DEFAULT,...JSON.parse(ev.target.result)};save();renderHome();alert('불러오기 완료!');}catch(err){alert('파일 오류');}};r.readAsText(f);}
+
+function todayStr(){return new Date().toLocaleDateString('ko-KR');}
+function dayOfWeek(){return['일','월','화','수','목','금','토'][new Date().getDay()];}
+function addDays(d,n){const dt=new Date(d);dt.setDate(dt.getDate()+n);return dt;}
+function fmtDate(d){return`${d.getMonth()+1}월 ${d.getDate()}일 (${['일','월','화','수','목','금','토'][d.getDay()]})`;}
+
+window.onload=function(){
+  load();
+  if(S.suppDate!==todayStr()){S.suppChecked={};S.suppDate=todayStr();save();}
+  renderHome();showScreen('home');
+};
+
+function renderHome(){
+  const now=new Date();
+  document.getElementById('home-date').textContent=`${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 (${dayOfWeek()})`;
+  document.getElementById('home-day-badge').textContent=`DAY ${S.currentDay}`;
+  document.getElementById('home-title').textContent=`DAY ${S.currentDay} 준비`;
+  const last=S.lastWorkoutDate;
+  if(!last){document.getElementById('home-sub').textContent='첫 운동 — 준비되면 시작하세요!';}
+  else{const d=Math.floor((Date.now()-new Date(last))/(1000*60*60*24));document.getElementById('home-sub').textContent=`마지막 운동: ${d===0?'오늘':d+'일 전'} · 총 ${S.workoutCount}회 완료`;}
+  if(S.condition)setCondition(S.condition,false);
+  renderTodayPreview();renderWeightMini();renderSupps();renderNextWorkout();
+}
+
+function renderTodayPreview(){
+  const day=S.currentDay;
+  document.getElementById('today-ex-title').textContent=`오늘 운동 — DAY ${day}`;
+  const lastSame=[...S.history].reverse().find(h=>h.day===day);
+  const allEx=(S.routines[day]||[]).map(r=>({id:r.id,name:r.name,isMain:r.isMain,sets:r.sets,reps:r.reps,weight:r.isMain?(S.startWeight[r.id]||S.barbellKg):0}));
+  document.getElementById('today-exercises').innerHTML=allEx.map(e=>{
+    const prevEx=lastSame?(lastSame.exercises.find(x=>x.id===e.id)||null):null;
+    const prevW=prevEx?prevEx.weight:null;
+    const streak=S.streaks[e.id]||0;
+    const diff=prevW&&e.isMain?(e.weight-prevW):null;
+    const wu=WARMUP_SETS[e.id]||[];
+    const wuTxt=wu.length?wu.map(w=>w.kg+'×'+w.reps).join('→')+' → ':'';
+    return `
+      <div class="today-ex-row">
+        <div>
+          <div class="tex-name">${e.name||EX_NAMES[e.id]||e.id}</div>
+          <div class="tex-detail">${wuTxt}본 ${e.sets}×${e.reps}${streak>0?' 🔥'+streak:''}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="tex-weight">${e.isMain&&e.weight?e.weight+'<span>kg</span>':'맨몸'}</div>
+          <div class="tex-prev">${prevW?('이전 '+prevW+'kg'+(diff!==null&&diff!==0?(diff>0?' ↑+':' ↓')+Math.abs(diff)+'kg':'')):'첫 기록'}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderWeightMini(){
+  const logs=S.weightLog;
+  if(!logs.length){document.getElementById('weight-mini').textContent='체중 기록 없음';return;}
+  const last=logs[logs.length-1];const first=logs[0];
+  const diff=(last.kg-first.kg).toFixed(1);const sign=diff>0?'+':'';
+  document.getElementById('weight-mini').innerHTML=`현재 <strong style="color:var(--accent);font-family:'Bebas Neue',sans-serif;font-size:18px">${last.kg}kg</strong>&nbsp;·&nbsp;시작 대비 <strong style="color:${diff<=0?'var(--success)':'var(--accent2)'}">${sign}${diff}kg</strong>`;
+}
+
+function logWeight(){
+  const kg=+document.getElementById('home-weight').value;
+  if(!kg||kg<30||kg>300){alert('올바른 체중을 입력하세요');return;}
+  const today=todayStr();
+  S.weightLog=S.weightLog.filter(w=>w.date!==today);
+  S.weightLog.push({date:today,kg});
+  document.getElementById('home-weight').value='';
+  save();renderWeightMini();alert(`✓ ${kg}kg 기록 완료`);
+}
+
+function setCondition(c,saveit=true){
+  S.condition=c;
+  ['good','ok','bad'].forEach(x=>document.getElementById('cond-'+x).classList.remove('active-good','active-ok','active-bad'));
+  document.getElementById('cond-'+c).classList.add('active-'+c);
+  const msgs={good:'컨디션 좋음 — 오늘 목표 중량 그대로 도전! 💪',ok:'보통 — 폼에 집중하며 진행하세요.',bad:'근육통/피로 — 오늘은 쉬거나 스트레칭만. 억지로 하면 부상!'};
+  document.getElementById('cond-advice').textContent=msgs[c];
+  if(saveit)save();
+}
+
+function renderSupps(){
+  document.getElementById('supp-grid').innerHTML=SUPPS.map(s=>`
+    <div class="supp-item ${S.suppChecked[s.id]?'checked':''}" onclick="toggleSupp('${s.id}')">
+      <div class="supp-check"></div>
+      <div><div class="supp-name">${s.name}</div><div class="supp-time">${s.time}</div></div>
+    </div>`).join('');
+}
+function toggleSupp(id){S.suppChecked[id]=!S.suppChecked[id];save();renderSupps();}
+
+function renderNextWorkout(){
+  const last=S.lastWorkoutDate;
+  if(!last){document.getElementById('next-date').textContent='지금 시작하세요!';document.getElementById('next-sub').textContent='첫 운동';return;}
+  const lastDt=new Date(last.replace(/\./g,'-').replace(/ /g,''));
+  document.getElementById('next-date').textContent=fmtDate(addDays(lastDt,2))+' ~ '+fmtDate(addDays(lastDt,3));
+  document.getElementById('next-sub').textContent='근육통 심하면 하루 더 쉬어도 OK';
+}
+
+function startWorkout(){
+  if(S.condition==='bad'){if(!confirm('컨디션이 안 좋습니다. 그래도 운동하시겠어요?'))return;}
+  buildWorkout();showScreen('workout');
+}
+
+function buildWorkout(){
+  const day=S.currentDay;
+  document.getElementById('w-day-badge').textContent=`DAY ${day}`;
+  const now=new Date();
+  document.getElementById('w-date').textContent=`${now.getMonth()+1}/${now.getDate()}`;
+  if(elapsedIv)clearInterval(elapsedIv);
+  workoutStart=Date.now();
+  elapsedIv=setInterval(()=>{
+    const sec=Math.floor((Date.now()-workoutStart)/1000);
+    document.getElementById('w-elapsed').textContent=`${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`;
+  },1000);
+  const lastSame=[...S.history].reverse().find(h=>h.day===day);
+  S.currentWorkout={day,exercises:(S.routines[day]||[]).map(r=>({
+    id:r.id,name:r.name,sets:r.sets,reps:r.reps,
+    weight:r.isMain?(S.startWeight[r.id]||S.barbellKg):0,
+    warmups:r.isMain?(WARMUP_SETS[r.id]||[]):[],warmupDone:[],
+    prevWeight:lastSame?((lastSame.exercises.find(e=>e.id===r.id)||{}).weight):null,
+    streak:S.streaks[r.id]||0,completed:[],isMain:r.isMain
+  }))};
+  renderWorkout();
+}
+
+function renderWorkout(){
+  if(!S.currentWorkout){ buildWorkout(); return; }
+  const exs=S.currentWorkout.exercises;
+  const mainDone=exs.filter(e=>e.isMain&&e.completed.length>=e.sets).length;
+  const mainTotal=exs.filter(e=>e.isMain).length;
+  const totalReps=exs.reduce((a,e)=>a+e.completed.reduce((s,r)=>s+r,0),0);
+  document.getElementById('w-prog').textContent=`${mainDone}/${mainTotal}`;
+  document.getElementById('w-reps').textContent=totalReps;
+  document.getElementById('w-exercises').innerHTML=exs.map((e,ei)=>{
+    const isDone=e.completed.length>=e.sets;
+    const isCur=!isDone&&exs.slice(0,ei).every(x=>x.completed.length>=x.sets);
+    const g=FORM_GUIDE[e.id];
+    const wuDone=e.warmupDone.filter(Boolean).length;
+    const wuTotal=e.warmups.length;
+    const warmupHtml=e.warmups.length?`
+      <div class="warmup-section">
+        <div class="warmup-header" onclick="toggleWarmup(${ei})">
+          <span class="wh-title">WARMUP</span>
+          <span class="wh-progress">${wuDone}/${wuTotal} ${wuDone===wuTotal?'✓':'▼'}</span>
+        </div>
+        <div class="warmup-rows" id="wu-${ei}" style="display:none">
+          ${e.warmups.map((w,wi)=>`
+            <div class="wu-row">
+              <div class="wu-check ${e.warmupDone[wi]?'done':''}" onclick="toggleWu(${ei},${wi})"></div>
+              <div class="wu-info"><div class="wu-lbl">${w.label}</div><div class="wu-kg">${w.kg}kg</div></div>
+              <span class="wu-reps">${w.reps}회</span>
+              <button class="btn-sm" onclick="startTimer(60)">1분</button>
+            </div>`).join('')}
+        </div>
+      </div>`:'';
+    return `
+      <div class="ex-card ${isDone?'done-card':isCur?'current':''}">
+        <div class="ex-hdr">
+          <div>
+            <div class="ex-nm">${e.name||EX_NAMES[e.id]||e.id}</div>
+            <div class="ex-mt">${e.sets}×${e.reps}${e.isMain&&e.weight?' · '+e.weight+'kg':''} ${e.streak>0?'🔥'+e.streak+'연속':''}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:20px">${isDone?'✅':isCur?'🔥':'○'}</div>
+            ${e.isMain&&e.prevWeight?`<div style="font-size:10px;color:var(--text3)">이전 ${e.prevWeight}kg</div>`:''}
+          </div>
+        </div>
+        ${(isCur||isDone)?`
+        ${warmupHtml}
+        <div class="ex-sets-body">
+          <div class="sets-title">MAIN SETS — ${e.weight?e.weight+'kg':'맨몸'}</div>
+          ${Array.from({length:e.sets},(_,si)=>`
+            <div class="si">
+              <div class="s-chk ${e.completed[si]!==undefined?'done':''}" onclick="toggleSet(${ei},${si})"></div>
+              <div class="si-info"><div class="si-lbl">세트 ${si+1}</div><div class="si-wt">${e.isMain&&e.weight?e.weight+'kg':'맨몸'}</div></div>
+              <input class="rep-inp" type="number" id="rp-${ei}-${si}" value="${e.completed[si]!==undefined?e.completed[si]:e.reps}" min="0" max="30">
+              ${si<e.sets-1?`<button class="btn-sm" onclick="startTimer(${e.isMain?180:60})">휴식</button>`:''}
+            </div>`).join('')}
+        </div>
+        ${g?`<div class="fg-toggle" onclick="toggleGuide(${ei})">📋 폼 가이드</div>
+        <div class="fg-content" id="fg-${ei}">
+          ${g.tips.map(t=>`<p>· ${t}</p>`).join('')}
+          <p class="fg-warn">⚠️ ${g.warn}</p>
+        </div>`:''}
+        `:''}
+      </div>`;
+  }).join('');
+}
+
+function toggleWarmup(ei){const el=document.getElementById(`wu-${ei}`);el.style.display=el.style.display==='none'?'block':'none';}
+function toggleWu(ei,wi){
+  if(!S.currentWorkout) return;
+  const e=S.currentWorkout.exercises[ei];
+  e.warmupDone[wi]=!e.warmupDone[wi];
+  if(e.warmupDone[wi]&&wi===e.warmups.length-1)startTimer(90);
+  renderWorkout();
+  const el=document.getElementById(`wu-${ei}`);if(el)el.style.display='block';
+}
+function toggleGuide(ei){document.getElementById(`fg-${ei}`).classList.toggle('open');}
+function toggleSet(ei,si){
+  if(!S.currentWorkout) return;
+  const e=S.currentWorkout.exercises[ei];
+  if(e.completed[si]!==undefined){e.completed.splice(si,1);}
+  else{const r=+document.getElementById(`rp-${ei}-${si}`).value||e.reps;e.completed[si]=r;if(si<e.sets-1)startTimer(e.isMain?180:60);}
+  renderWorkout();
+}
+function simulateWorkout(){
+  if(!S.currentWorkout) return;
+  if(!confirm('⚠️ 시뮬레이션은 모든 세트를 완료 처리합니다.\n실제 운동 기록이 아닌 화면 미리보기용입니다.\n계속할까요?')) return;
+  const exs=S.currentWorkout.exercises;let i=0;
+  function next(){if(i>=exs.length)return;exs[i].warmups.forEach((_,wi)=>exs[i].warmupDone[wi]=true);for(let s=0;s<exs[i].sets;s++)exs[i].completed[s]=exs[i].reps;renderWorkout();i++;if(i<exs.length)setTimeout(next,300);}
+  next();
+}
+function resetWorkoutChecks(){
+  if(!S.currentWorkout) return;
+  if(!confirm('모든 체크를 초기화할까요?')) return;
+  S.currentWorkout.exercises.forEach(e=>{ e.completed=[]; e.warmupDone=[]; });
+  renderWorkout();
+}
+function finishWorkout(){
+  if(!S.currentWorkout){ alert('진행 중인 운동이 없습니다. 홈에서 운동 시작을 눌러주세요.'); showScreen('home'); return; }
+  if(elapsedIv)clearInterval(elapsedIv);
+  const elapsed=Math.floor((Date.now()-workoutStart)/1000);
+  const mainEx=(S.routines[S.currentDay]||[]).filter(r=>r.isMain).map(r=>r.id);
+  mainEx.forEach(ex=>{
+    const e=S.currentWorkout.exercises.find(x=>x.id===ex);if(!e)return;
+    const allOk=e.completed.length>=e.sets&&e.completed.every(r=>r>=e.reps);
+    if(allOk){S.startWeight[ex]=(S.startWeight[ex]||S.barbellKg)+S.incrKg;S.streaks[ex]=(S.streaks[ex]||0)+1;}
+    else{S.startWeight[ex]=Math.max(S.barbellKg,Math.round((S.startWeight[ex]||S.barbellKg)*0.9/S.incrKg)*S.incrKg);S.streaks[ex]=0;}
+  });
+  S.history.push({date:todayStr(),day:S.currentDay,elapsed,exercises:S.currentWorkout.exercises.map(e=>({id:e.id,name:e.name||EX_NAMES[e.id]||e.id,sets:e.completed.length,reps:e.reps,weight:e.weight,totalReps:e.completed.reduce((a,r)=>a+r,0)}))});
+  S.workoutCount++;S.lastWorkoutDate=todayStr();
+  S.currentDay=S.currentDay==='A'?'B':'A';S.condition=null;
+  save();renderHome();showScreen('home');
+  alert(`운동 완료! 🎉\n${Math.floor(elapsed/60)}분 ${elapsed%60}초\n다음: Day ${S.currentDay}`);
+}
+
+function startTimer(sec){
+  if(timerIv)clearInterval(timerIv);timerSec=sec;
+  document.getElementById('timer-overlay').classList.add('active');
+  document.getElementById('t-disp').classList.remove('urgent');
+  updTimer();
+  timerIv=setInterval(()=>{timerSec--;if(timerSec<=10)document.getElementById('t-disp').classList.add('urgent');if(timerSec<=0){cancelTimer();return;}updTimer();},1000);
+}
+function updTimer(){const m=Math.floor(timerSec/60),s=timerSec%60;document.getElementById('t-disp').textContent=`${m}:${s.toString().padStart(2,'0')}`;}
+function cancelTimer(){if(timerIv)clearInterval(timerIv);document.getElementById('timer-overlay').classList.remove('active');}
+
+function renderHistory(){
+  const list=document.getElementById('h-list');
+  if(!S.history.length){list.innerHTML=`<div class="empty"><div class="ei">📋</div><p>운동 기록이 없어요.</p></div>`;return;}
+  list.innerHTML=[...S.history].reverse().map(h=>`
+    <div class="h-card">
+      <div class="h-dt">${h.date} · ${Math.floor(h.elapsed/60)}분 ${h.elapsed%60}초</div>
+      <div class="h-badge">DAY ${h.day}</div>
+      ${h.exercises.filter(e=>e.weight>0||e.totalReps>0).map(e=>`
+        <div class="h-row"><span class="h-nm">${e.name}</span><span class="h-vl">${e.weight?e.weight+'kg':'맨몸'} × ${e.sets}세트</span></div>`).join('')}
+    </div>`).join('');
+}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const ni=document.getElementById('nav-'+name);if(ni)ni.classList.add('active');
+  if(name==='history')renderHistory();
+  if(name==='home')renderHome();
+  if(name==='workout'&&!S.currentWorkout){ buildWorkout(); }
+  if(name==='routine-edit'){ renderRoutineEdit(editCurrentDay||S.currentDay); }
+}
+
+// ══ ROUTINE EDIT ══
+let editCurrentDay='A';
+function openRoutineEdit(day){
+  editCurrentDay=day||'A';
+  showScreen('routine-edit');
+  renderRoutineEdit(editCurrentDay);
+}
+function renderRoutineEdit(day){
+  editCurrentDay=day;
+  document.getElementById('edit-day-badge').textContent=`DAY ${day}`;
+  document.getElementById('edit-tab-A').style.background=day==='A'?'var(--accent)':'';
+  document.getElementById('edit-tab-A').style.color=day==='A'?'#000':'';
+  document.getElementById('edit-tab-B').style.background=day==='B'?'var(--accent)':'';
+  document.getElementById('edit-tab-B').style.color=day==='B'?'#000':'';
+  const list=S.routines[day]||[];
+  document.getElementById('edit-list').innerHTML=list.length?list.map((r,idx)=>`
+    <div class="edit-row ${r.isMain?'':'aux'}">
+      <div class="edit-row-name">
+        <div class="ern-main">${r.name}${r.isMain?'':' <span style="color:var(--text3);font-size:10px">(보조)</span>'}</div>
+        <div class="ern-sub">${r.isMain?'주운동 · 시작 '+(S.startWeight[r.id]||S.barbellKg)+'kg':'보조운동 · 맨몸/자유중량'}</div>
+      </div>
+      <input class="edit-mini-input" type="number" value="${r.sets}" title="세트" onchange="updateRoutineField('${day}',${idx},'sets',this.value)">
+      <span style="font-size:11px;color:var(--text3)">×</span>
+      <input class="edit-mini-input" type="number" value="${r.reps}" title="횟수" onchange="updateRoutineField('${day}',${idx},'reps',this.value)">
+      <button class="edit-del-btn" onclick="deleteRoutineExercise('${day}',${idx})">삭제</button>
+    </div>`).join(''):'<div style="padding:20px 0;color:var(--text3);font-size:12px;text-align:center">종목이 없습니다. 아래에서 추가하세요.</div>';
+}
+function updateRoutineField(day,idx,field,val){
+  const r=S.routines[day][idx]; if(!r) return;
+  r[field]=+val||r[field];
+  save();
+  renderRoutineEdit(day);
+}
+function deleteRoutineExercise(day,idx){
+  const r=S.routines[day][idx]; if(!r) return;
+  if(!confirm(`"${r.name}"을(를) DAY ${day}에서 삭제할까요?`)) return;
+  S.routines[day].splice(idx,1);
+  save();
+  renderRoutineEdit(day);
+}
+function addRoutineExercise(){
+  const name=document.getElementById('new-ex-name').value.trim();
+  if(!name){ alert('종목 이름을 입력하세요'); return; }
+  const type=document.getElementById('new-ex-type').value;
+  const sets=+document.getElementById('new-ex-sets').value||3;
+  const reps=+document.getElementById('new-ex-reps').value||10;
+  const weight=+document.getElementById('new-ex-weight').value||0;
+  const isMain=type==='main';
+  const id='custom_'+Date.now();
+  S.routines[editCurrentDay].push({id,name,isMain,sets,reps});
+  if(isMain && weight>0){ S.startWeight[id]=weight; }
+  EX_NAMES[id]=name;
+  document.getElementById('new-ex-name').value='';
+  document.getElementById('new-ex-weight').value='';
+  save();
+  renderRoutineEdit(editCurrentDay);
+  alert(`"${name}" DAY ${editCurrentDay}에 추가됨`);
+}
+</script>
+
+
+<script>
+(function(){
+  const expBtn = document.getElementById('btnExportJson');
+  const impInp = document.getElementById('inputImportJson');
+  if (expBtn) {
+    expBtn.addEventListener('click', function() {
+      const dump = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k) dump[k] = localStorage.getItem(k);
+      }
+      const blob = new Blob([JSON.stringify({ app: 'workout55', exported_at: new Date().toISOString(), storage: dump }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'workout55-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  }
+  if (impInp) {
+    impInp.addEventListener('change', function(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const data = parsed.storage || parsed;
+          if (typeof data === 'object' && data !== null) {
+            Object.keys(data).forEach(function(k) {
+              if (typeof data[k] === 'string') localStorage.setItem(k, data[k]);
+            });
+            window.location.reload();
+          }
+        } catch (err) {
+          alert('유효한 Workout 55 백업 JSON 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

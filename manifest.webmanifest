@@ -1,0 +1,9 @@
+{
+  "name": "Workout 55 — 55분 전신 웨이트 루틴 트래커",
+  "short_name": "Workout55",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "lang": "ko-KR"
+}
